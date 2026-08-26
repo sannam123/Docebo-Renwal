@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Space Camp - Launch Sequence</title>
+
+    <style>
+
+        /* =========================================================
+           PAGE
+        ========================================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            font-family: "Open Sans", Arial, sans-serif;
+        }
+
+        body {
+            background: #061225;
+            color: #ffffff;
+        }
+
+
+        /* =========================================================
+           MAIN MISSION READY SCREEN
+        ========================================================= */
+
+        .mission-container {
+            min-height: 450px;
+            width: 100%;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 40px 20px;
+
+            background:
+                radial-gradient(
+                    circle at center,
+                    #102c58 0%,
+                    #081a36 45%,
+                    #061225 100%
+                );
+        }
+
+
+        .mission-ready {
+            width: 100%;
+            max-width: 700px;
+
+            text-align: center;
+
+            padding: 50px 40px;
+
+            background: rgba(8, 25, 52, 0.92);
+
+            border: 1px solid #087fd4;
+
+            border-radius: 14px;
+
+            box-shadow:
+                0 0 35px rgba(0, 159, 227, 0.15),
+                inset 0 0 30px rgba(0, 0, 0, 0.2);
+        }
+
+
+        .mission-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+
+        .mission-ready h1 {
+            margin: 0 0 20px;
+
+            color: #ffffff;
+
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+
+        .mission-ready p {
+            margin: 8px 0;
+
+            color: #cbd8ea;
+
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+
+        /* =========================================================
+           BUTTON
+        ========================================================= */
+
+        .launch-button {
+            display: inline-block;
+
+            margin-top: 25px;
+
+            padding: 15px 38px;
+
+            border: none;
+            border-radius: 30px;
+
+            background: #08c8f8;
+
+            color: #071225;
+
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+
+        .launch-button:hover {
+            background: #35d7ff;
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 6px 20px rgba(0, 200, 248, 0.25);
+        }
+
+
+        .launch-button:active {
+            transform: translateY(0);
+        }
+
+
+        .launch-button:disabled {
+            background: #52677f;
+
+            color: #aebdce;
+
+            cursor: not-allowed;
+
+            transform: none;
+
+            box-shadow: none;
+        }
+
+
+        /* =========================================================
+           INITIALIZATION OVERLAY
+        ========================================================= */
+
+        .initialization-overlay {
+            position: fixed;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 100%;
+
+            display: none;
+
+            justify-content: center;
+            align-items: center;
+
+            padding: 20px;
+
+            background:
+                rgba(2, 10, 24, 0.96);
+
+            z-index: 999999;
+        }
+
+
+        .initialization-overlay.active {
+            display: flex;
+        }
+
+
+        /* =========================================================
+           INITIALIZATION WINDOW
+        ========================================================= */
+
+        .initializing-window {
+            width: 680px;
+            max-width: 95%;
+
+            padding: 45px 50px;
+
+            text-align: center;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #102b57,
+                    #0a1d3b
+                );
+
+            border: 1px solid #009fe3;
+
+            border-radius: 14px;
+
+            box-shadow:
+                0 0 35px rgba(0, 159, 227, 0.25),
+                inset 0 0 30px rgba(0, 0, 0, 0.15);
+
+            animation: windowAppear 0.4s ease;
+        }
+
+
+        @keyframes windowAppear {
+
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+        }
+
+
+        /* =========================================================
+           ROCKET
+        ========================================================= */
+
+        .initializing-icon {
+            font-size: 42px;
+
+            margin-bottom: 18px;
+
+            animation: rocketFloat 2s ease-in-out infinite;
+        }
+
+
+        @keyframes rocketFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-7px);
+            }
+
+        }
+
+
+        /* =========================================================
+           INITIALIZING LABEL
+        ========================================================= */
+
+        .initializing-label {
+            color: #00b5e2;
+
+            font-size: 22px;
+            font-weight: 700;
+
+            letter-spacing: 4px;
+
+            margin-bottom: 22px;
+        }
+
+
+        /* =========================================================
+           MISSION TITLE
+        ========================================================= */
+
+        .initializing-window h2 {
+            margin: 0 0 18px;
+
+            color: #ffffff;
+
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+
+        /* =========================================================
+           DESCRIPTION
+        ========================================================= */
+
+        .initializing-window p {
+            margin: 0 auto 30px;
+
+            max-width: 570px;
+
+            color: #c9d7eb;
+
+            font-size: 18px;
+
+            line-height: 1.6;
+
+            min-height: 58px;
+        }
+
+
+        /* =========================================================
+           LOADER
+        ========================================================= */
+
+        .mission-loader {
+            width: 100%;
+
+            margin-top: 30px;
+        }
+
+
+        .loader-track {
+            width: 100%;
+
+            height: 7px;
+
+            background: #1c3964;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+        }
+
+
+        .loader-progress {
+            width: 0%;
+
+            height: 100%;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #0076d7,
+                    #00c8f8
+                );
+
+            border-radius: 10px;
+
+            transition:
+                width 0.8s ease;
+        }
+
+
+        .loader-status {
+            margin-top: 10px;
+
+            color: #8fa9c8;
+
+            font-size: 13px;
+
+            min-height: 20px;
+        }
+
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================= */
+
+        @media (max-width: 700px) {
+
+            .mission-ready {
+                padding: 35px 25px;
+            }
+
+            .initializing-window {
+                padding: 35px 25px;
+            }
+
+            .mission-ready h1,
+            .initializing-window h2 {
+                font-size: 25px;
+            }
+
+            .mission-ready p,
+            .initializing-window p {
+                font-size: 16px;
+            }
+
+            .initializing-label {
+                font-size: 18px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================================================
+         MISSION READY SCREEN
+    ========================================================== -->
+
+    <section class="mission-container">
+
+        <div class="mission-ready">
+
+            <div class="mission-icon">
+                🚀
+            </div>
+
+            <h1>
+                Mission Ready
+            </h1>
+
+            <p>
+                Your journey is about to launch.
+            </p>
+
+            <p>
+                Prepare for countdown.
+            </p>
+
+            <button
+                type="button"
+                id="beginCountdown"
+                class="launch-button">
+
+                Begin Countdown
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================================================
+         INITIALIZATION WINDOW
+    ========================================================== -->
+
+    <div
+        id="initializationOverlay"
+        class="initialization-overlay">
+
+        <div class="initializing-window">
+
+            <div class="initializing-icon">
+                🚀
+            </div>
+
+
+            <div
+                id="initializingLabel"
+                class="initializing-label">
+
+                INITIALIZING...
+
+            </div>
+
+
+            <h2 id="missionTitle">
+
+                Preparing Your Mission
+
+            </h2>
+
+
+            <p id="missionDescription">
+
+                Your Space Camp experience is being prepared.
+                Get ready to begin your journey.
+
+            </p>
+
+
+            <!-- BEGIN LAUNCH BUTTON -->
+
+            <button
+                type="button"
+                id="beginLaunch"
+                class="launch-button"
+                disabled>
+
+                Begin Launch
+
+            </button>
+
+
+            <!-- LOADER -->
+
+            <div class="mission-loader">
+
+                <div class="loader-track">
+
+                    <div
+                        id="missionProgress"
+                        class="loader-progress">
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="loaderStatus"
+                    class="loader-status">
+
+                    Initializing mission systems...
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================================================
+         JAVASCRIPT
+    ========================================================== -->
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+
+                /* -------------------------------------------------
+                   GET ELEMENTS
+                ------------------------------------------------- */
+
+                const beginCountdown =
+                    document.getElementById(
+                        "beginCountdown"
+                    );
+
+
+                const initializationOverlay =
+                    document.getElementById(
+                        "initializationOverlay"
+                    );
+
+
+                const beginLaunch =
+                    document.getElementById(
+                        "beginLaunch"
+                    );
+
+
+                const missionTitle =
+                    document.getElementById(
+                        "missionTitle"
+                    );
+
+
+                const missionDescription =
+                    document.getElementById(
+                        "missionDescription"
+                    );
+
+
+                const missionProgress =
+                    document.getElementById(
+                        "missionProgress"
+                    );
+
+
+                const loaderStatus =
+                    document.getElementById(
+                        "loaderStatus"
+                    );
+
+
+                /* -------------------------------------------------
+                   INITIAL STATE
+                ------------------------------------------------- */
+
+                beginLaunch.disabled = true;
+
+
+                /* -------------------------------------------------
+                   BEGIN COUNTDOWN
+                   
+                   Opens the initialization window.
+                ------------------------------------------------- */
+
+                beginCountdown.addEventListener(
+                    "click",
+                    function () {
+
+                        initializationOverlay.classList.add(
+                            "active"
+                        );
+
+
+                        /*
+                         * Reset everything in case the
+                         * sequence is run again.
+                         */
+
+                        beginLaunch.disabled = true;
+
+                        missionProgress.style.width = "0%";
+
+
+                        missionTitle.textContent =
+                            "Preparing Your Mission";
+
+
+                        missionDescription.textContent =
+                            "Your Space Camp experience is being prepared. Get ready to begin your journey.";
+
+
+                        loaderStatus.textContent =
+                            "Initializing mission systems...";
+
+
+                        /*
+                         * Start the sequence.
+                         */
+
+                        startMissionSequence();
+
+                    }
+                );
+
+
+                /* -------------------------------------------------
+                   MISSION INITIALIZATION SEQUENCE
+                ------------------------------------------------- */
+
+                function startMissionSequence() {
+
+
+                    /*
+                     * STEP 1
+                     *
+                     * Immediately show INITIALIZING...
+                     */
+
+                    missionProgress.style.width =
+                        "5%";
+
+
+                    loaderStatus.textContent =
+                        "Initializing mission systems...";
+
+
+                    /*
+                     * STEP 2
+                     *
+                     * After 2 seconds.
+                     */
+
+                    setTimeout(
+                        function () {
+
+                            missionTitle.textContent =
+                                "Calibrating Your Mission";
+
+
+                            missionDescription.textContent =
+                                "Connecting your mission systems and preparing your launch sequence.";
+
+
+                            loaderStatus.textContent =
+                                "Calibrating mission systems...";
+
+
+                            missionProgress.style.width =
+                                "25%";
+
+                        },
+                        2000
+                    );
+
+
+                    /*
+                     * STEP 3
+                     *
+                     * After 4 seconds.
+                     */
+
+                    setTimeout(
+                        function () {
+
+                            missionTitle.textContent =
+                                "Fueling Growth Core";
+
+
+                            missionDescription.textContent =
+                                "Your organizational foundation is being prepared for launch.";
+
+
+                            loaderStatus.textContent =
+                                "Preparing organizational systems...";
+
+
+                            missionProgress.style.width =
+                                "50%";
+
+                        },
+                        4000
+                    );
+
+
+                    /*
+                     * STEP 4
+                     *
+                     * After 6 seconds.
+                     */
+
+                    setTimeout(
+                        function () {
+
+                            missionTitle.textContent =
+                                "Commander Identified";
+
+
+                            missionDescription.textContent =
+                                "Your mission profile is ready. Final launch checks are underway.";
+
+
+                            loaderStatus.textContent =
+                                "Running final launch checks...";
+
+
+                            missionProgress.style.width =
+                                "75%";
+
+                        },
+                        6000
+                    );
+
+
+                    /*
+                     * STEP 5
+                     *
+                     * After 8 seconds.
+                     *
+                     * Mission is ready.
+                     */
+
+                    setTimeout(
+                        function () {
+
+                            missionTitle.textContent =
+                                "Mission Ready";
+
+
+                            missionDescription.textContent =
+                                "All systems are ready. Your journey can now begin.";
+
+
+                            loaderStatus.textContent =
+                                "Launch systems ready.";
+
+
+                            missionProgress.style.width =
+                                "100%";
+
+
+                            /*
+                             * Enable Begin Launch
+                             */
+
+                            beginLaunch.disabled = false;
+
+                        },
+                        8000
+                    );
+
+                }
+
+
+                /* -------------------------------------------------
+                   BEGIN LAUNCH
+                   
+                   Navigate to Docebo Page 85.
+                ------------------------------------------------- */
+
+                beginLaunch.addEventListener(
+                    "click",
+                    function () {
+
+                        /*
+                         * Safety check.
+                         */
+
+                        if (beginLaunch.disabled) {
+                            return;
+                        }
+
+
+                        /*
+                         * Navigate the MAIN browser window
+                         * rather than just the iframe.
+                         */
+
+                        window.top.location.href =
+                            "https://opentextacademysandbox.docebosaas.com/pages/85/a-renewalsbasecamp";
+
+                    }
+                );
+
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>
